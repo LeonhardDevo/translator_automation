@@ -65,7 +65,12 @@ jobs:
         run: bandit -r backend/ -ll
 
       - name: Backend dependency check
-        run: pip-audit -r requirements.txt
+        run: |
+          # Temporary exception, added 2026-12-24: CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9),
+          # Pillow ImageMath division/modulo crash. It affects every release up to 13.0.0 and
+          # no fixed version exists yet; the backend does not call ImageMath itself.
+          # Remove this flag and bump Pillow in requirements.txt once a fixed release is out.
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
       - name: Frontend dependency check
         working-directory: frontend
